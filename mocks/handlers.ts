@@ -242,6 +242,11 @@ export const handlers = [
     }
 
     const mockData = generateMockDownloadData(packageName, startDate, endDate);
+    const today = new Date().toISOString().split("T")[0];
+
+    if (endDate === today && mockData.downloads.length > 0) {
+      mockData.downloads[mockData.downloads.length - 1].downloads = 0;
+    }
 
     return HttpResponse.json({
       package: packageName,

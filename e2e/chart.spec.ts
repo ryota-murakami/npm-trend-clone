@@ -224,3 +224,31 @@ test.describe("Trend Chart", () => {
     expect(travellerCount).toBe(2);
   });
 });
+
+test.describe("Download data regression", () => {
+  test("excludes the incomplete current day so the chart does not end at zero", async ({
+    request,
+  }) => {
+    const response = await request.get(
+      "/api/downloads?packages=chart-current-day-regression&range=1m"
+    );
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+    const downloads = body["chart-current-day-regression"].downloads as Array<{
+      day: string;
+      downloads: number;
+    }>;
+    const today = new Date().toISOString().split("T")[0];
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = yesterdayDate.toISOString().split("T")[0];
+    const lastPoint = downloads[downloads.length - 1];
+
+    expect(downloads.length).toBeGreaterThan(0);
+    expect(downloads.some((point) => point.day === today)).toBe(false);
+    expect(lastPoint.day).toBe(yesterday);
+    expect(lastPoint.downloads).toBeGreaterThan(0);
+  });
+});

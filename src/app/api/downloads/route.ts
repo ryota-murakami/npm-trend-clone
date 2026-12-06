@@ -38,6 +38,17 @@ function getStartDate(range: TimeRange): string {
 }
 
 /**
+ * Calculates the end date for download queries.
+ * npm counts the current day as incomplete and can report it as zero.
+ * @returns ISO date string for yesterday
+ */
+function getEndDate(): string {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  return date.toISOString().split("T")[0];
+}
+
+/**
  * Fetches download statistics for multiple npm packages.
  * @route GET /api/downloads?packages=react,vue&range=1y
  * @param request - Next.js request object
@@ -82,7 +93,7 @@ export async function GET(request: NextRequest) {
   }
 
   const startDate = getStartDate(range);
-  const endDate = new Date().toISOString().split("T")[0];
+  const endDate = getEndDate();
 
   try {
     // Fetch downloads for all packages in parallel
