@@ -1,0 +1,3 @@
+initialize: |
+  sudo ln -sf /home/ubuntu/.local/bin/mise /usr/local/bin/node
+  npm install --global fallow
